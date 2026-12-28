@@ -1,0 +1,30 @@
+{% extends "venues/base.html" %}
+{% load venue_extras %}
+{% block title %}My Enquiries – VenueHub{% endblock %}
+{% block content %}
+{% include "venues/_banner.html" with title="My Enquiries" subtitle="Track your venue enquiries" %}
+<div class="mx-auto max-w-4xl px-4 py-8">
+  <div class="flex gap-6 overflow-x-auto border-b border-rose-100 text-sm font-medium">
+    {% for key, label, n in tabs %}<a href="?status={{ key }}" class="whitespace-nowrap pb-3 {% if status == key %}border-b-2 border-brand text-brand{% else %}text-stone-500 hover:text-brand{% endif %}">
+      {{ label }} ({{ n }})</a>{% endfor %}
+  </div>
+  <div class="mt-5 space-y-3">
+    {% for e in items %}
+    <div class="flex flex-wrap items-center gap-4 rounded-xl bg-white p-3 ring-1 ring-rose-100">
+      <div class="w-24 shrink-0 overflow-hidden rounded-lg">{% include "venues/_cover.html" with venue=e.venue cls="h-16" %}</div>
+      <div class="min-w-0 flex-1"><div class="font-serif font-semibold">{{ e.venue.name }}</div>
+        <div class="text-xs text-stone-500">{{ e.event_date|date:"d M Y" }} · {{ e.guests }} Guests</div></div>
+      <span class="rounded-full px-3 py-1 text-xs font-semibold
+        {% if e.status == 'pending' %}bg-amber-100 text-amber-700{% elif e.status == 'accepted' %}bg-emerald-100 text-emerald-700{% elif e.status == 'cancelled' %}bg-stone-100 text-stone-500{% else %}bg-violet-100 text-violet-700{% endif %}">{{ e.get_status_display }}</span>
+      <div class="flex items-center gap-3 text-xs">
+        <a href="{{ e.venue.get_absolute_url }}" class="font-medium text-brand hover:underline">View Details</a>
+        {% if e.status == 'pending' %}<form method="post" action="{% url 'enquiry_cancel' e.pk %}" onsubmit="return confirm('Cancel this enquiry?')">{% csrf_token %}<button class="text-stone-500 hover:text-brand">Cancel</button></form>{% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="rounded-xl bg-white p-10 text-center ring-1 ring-rose-100"><p class="font-serif text-lg">No enquiries here yet.</p>
+      <a href="{% url 'explore' %}" class="mt-2 inline-block text-sm font-medium text-brand hover:underline">Browse venues and send your first enquiry</a></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

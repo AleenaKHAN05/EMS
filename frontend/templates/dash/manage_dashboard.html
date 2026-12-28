@@ -1,0 +1,17 @@
+{% extends "dash/base.html" %}
+{% load venue_extras %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block heading %}Admin Dashboard{% endblock %}
+{% block sub %}Overview of platform activities{% endblock %}
+{% block body %}
+<div class="grid gap-4 md:grid-cols-3">
+  {% include "dash/_stat.html" with label="Total Users" value=user_count icon="👥" tone="bg-blue-50" change=user_change %}
+  {% include "dash/_stat.html" with label="Total Venues" value=venue_count icon="🏛" %}
+  {% include "dash/_stat.html" with label="Total Bookings" value=booking_count icon="📅" tone="bg-emerald-50" %}
+</div>
+{% if pending_venues %}<a href="{% url 'manage_venues' %}?status=pending" class="block rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800"><b>{{ pending_venues }}</b> venue listing{{ pending_venues|pluralize }} waiting for your review. Review now</a>{% endif %}
+<section class="rounded-xl bg-white p-5 ring-1 ring-rose-100">
+  <h2 class="mb-3 font-semibold">Platform Growth <span class="text-xs font-normal text-stone-500">· total users, last 6 months</span></h2>
+  {% include "dash/_chart.html" %}
+</section>
+{% endblock %}

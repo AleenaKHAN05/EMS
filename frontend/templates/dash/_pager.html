@@ -1,0 +1,9 @@
+{% load venue_extras %}
+{% if page.paginator.num_pages > 1 %}
+<nav class="flex items-center justify-between pt-3 text-sm" aria-label="Pagination">
+  <span class="text-stone-500">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  <div class="flex gap-2">
+    {% if page.has_previous %}<a class="rounded-lg border border-rose-200 px-3 py-1.5 hover:bg-rose-50" href="?{% qs page=page.previous_page_number %}">Previous</a>{% endif %}
+    {% if page.has_next %}<a class="rounded-lg border border-rose-200 px-3 py-1.5 hover:bg-rose-50" href="?{% qs page=page.next_page_number %}">Next</a>{% endif %}
+  </div>
+</nav>{% endif %}

@@ -1,0 +1,52 @@
+{% extends "venues/base.html" %}
+{% load venue_extras %}
+{% block title %}Explore Venues in Bhopal – VenueHub{% endblock %}
+{% block content %}
+{% include "venues/_banner.html" with title="Explore Venues" subtitle="Find the perfect venue for your special occasion" %}
+<form id="f" method="get" class="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[230px_1fr]">
+  <input type="hidden" name="date" value="{{ request.GET.date }}">
+  <aside class="h-fit space-y-5 rounded-xl bg-white p-4 text-sm ring-1 ring-rose-100">
+    <h2 class="font-serif text-lg font-semibold text-brand">Filters</h2>
+    <div><label class="mb-1 block text-xs font-semibold text-stone-500">Location</label>
+      <select name="area" class="w-full rounded-lg border border-rose-100 px-2 py-2"><option value="">All of Bhopal</option>
+        {% for a in areas %}<option {% if sel.area == a %}selected{% endif %}>{{ a }}</option>{% endfor %}</select></div>
+    <div><div class="mb-1 text-xs font-semibold text-stone-500">Budget Range</div>
+      {% for k, label in budget_opts %}<label class="flex items-center gap-2 py-0.5"><input type="checkbox" name="budget" value="{{ k }}" class="accent-brand" {% if sel.budget|has:k %}checked{% endif %}> {{ label }}</label>{% endfor %}</div>
+    <div><div class="mb-1 text-xs font-semibold text-stone-500">Guest Capacity</div>
+      {% for k, label in capacity_opts %}<label class="flex items-center gap-2 py-0.5"><input type="checkbox" name="capacity" value="{{ k }}" class="accent-brand" {% if sel.capacity|has:k %}checked{% endif %}> {{ label }}</label>{% endfor %}</div>
+    <div><div class="mb-1 text-xs font-semibold text-stone-500">Amenities</div>
+      {% for f in facilities %}<label class="flex items-center gap-2 py-0.5"><input type="checkbox" name="facility" value="{{ f.id }}" class="accent-brand" {% if sel.facility|has:f.id %}checked{% endif %}> {{ f.name }}</label>{% endfor %}</div>
+    <div><div class="mb-1 text-xs font-semibold text-stone-500">Category</div>
+      {% for c in categories %}<label class="flex items-center gap-2 py-0.5"><input type="checkbox" name="category" value="{{ c.slug }}" class="accent-brand" {% if sel.category|has:c.slug %}checked{% endif %}> {{ c.name }}</label>{% endfor %}</div>
+    <button class="w-full rounded-lg bg-brand py-2.5 font-semibold text-white hover:bg-brand-dark">Apply Filters</button>
+    <a href="{% url 'explore' %}" class="block text-center text-xs text-stone-500 hover:text-brand">Clear all</a>
+  </aside>
+
+  <div>
+    {# Guests / event type from the home search bar are kept as hidden fields so Apply Filters doesn't drop them #}
+    {% if sel.guests %}<input type="hidden" name="guests" value="{{ sel.guests }}">{% endif %}
+    {% if sel.event_type %}<input type="hidden" name="event_type" value="{{ sel.event_type }}">{% endif %}
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+      <p class="text-stone-600">Showing {{ page.start_index }}–{{ page.end_index }} of {{ total }} venues</p>
+      <label class="flex items-center gap-2 text-stone-600">Sort by:
+        <select name="sort" onchange="this.form.submit()" class="rounded-lg border border-rose-100 bg-white px-2 py-1.5">
+          <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Popular</option>
+          <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: low to high</option>
+          <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: high to low</option>
+          <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Top rated</option></select></label>
+    </div>
+    <div class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      {% for venue in page %}{% include "venues/_card.html" with date=request.GET.date %}{% empty %}
+      <div class="col-span-full rounded-xl bg-white p-10 text-center ring-1 ring-rose-100">
+        <p class="font-serif text-lg">No venues match these filters.</p>
+        <a href="{% url 'explore' %}" class="mt-2 inline-block text-sm font-medium text-brand hover:underline">Clear filters and see all venues</a></div>{% endfor %}
+    </div>
+    {% if page.paginator.num_pages > 1 %}
+    <nav class="mt-8 flex items-center justify-center gap-2 text-sm" aria-label="Pagination">
+      {% if page.has_previous %}<a class="rounded-full px-3 py-1.5 hover:bg-rose-50" href="?{% qs page=page.previous_page_number %}">‹</a>{% endif %}
+      {% for n in page.paginator.page_range %}<a href="?{% qs page=n %}" class="grid h-8 w-8 place-items-center rounded-full {% if n == page.number %}bg-brand text-white{% else %}hover:bg-rose-50{% endif %}">{{ n }}</a>{% endfor %}
+      {% if page.has_next %}<a class="rounded-full px-3 py-1.5 hover:bg-rose-50" href="?{% qs page=page.next_page_number %}">›</a>{% endif %}
+    </nav>{% endif %}
+  </div>
+</form>
+{% endblock %}

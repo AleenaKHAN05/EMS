@@ -1,0 +1,44 @@
+{% extends "venues/base.html" %}
+{% block title %}Login or Sign Up – VenueHub{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl px-4 py-10">
+  <div class="grid overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-rose-100 md:grid-cols-2" x-data="{ tab: '{{ tab }}' }">
+    <div class="relative hidden bg-gradient-to-br from-[#3d0a1e] via-brand to-brand-rose md:block">
+      <div class="absolute inset-x-0 bottom-0 p-10 text-white">
+        <h2 class="font-serif text-4xl font-semibold italic" x-text="tab==='login' ? 'Welcome Back!' : 'Join VenueHub'"></h2>
+        <p class="mt-1 text-rose-100">Find your dream venue</p></div>
+    </div>
+    <div class="p-8">
+      <div class="grid grid-cols-2 border-b border-rose-100 text-center text-sm font-semibold">
+        <button type="button" @click="tab='login'" :class="tab==='login' ? 'border-b-2 border-brand text-brand' : 'text-stone-400'" class="py-3">Login</button>
+        <button type="button" @click="tab='signup'" :class="tab==='signup' ? 'border-b-2 border-brand text-brand' : 'text-stone-400'" class="py-3">Sign Up</button>
+      </div>
+
+      <form method="post" x-show="tab==='login'" class="mt-6 space-y-4">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% if login_form.non_field_errors %}<p class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-brand">{{ login_form.non_field_errors.0 }}</p>{% endif %}
+        {{ login_form.email }}{{ login_form.email.errors }}
+        {{ login_form.password }}
+        <div class="flex items-center justify-between text-xs text-stone-600">
+          <label class="flex items-center gap-2">{{ login_form.remember }} Remember me</label>
+          <span class="text-stone-400" title="Coming soon">Forgot Password?</span></div>
+        <button class="w-full rounded-lg bg-brand py-3 text-sm font-semibold text-white hover:bg-brand-dark">Login</button>
+      </form>
+
+      <form method="post" x-cloak x-show="tab==='signup'" class="mt-6 space-y-3">{% csrf_token %}
+        <input type="hidden" name="action" value="signup"><input type="hidden" name="next" value="{{ next }}">
+        {% for f in signup_form %}{{ f }}{% for e in f.errors %}<p class="text-xs text-brand">{{ e }}</p>{% endfor %}{% endfor %}
+        <button class="w-full rounded-lg bg-brand py-3 text-sm font-semibold text-white hover:bg-brand-dark">Create account</button>
+      </form>
+
+      <div class="my-5 text-center text-xs text-stone-400">or continue with</div>
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <button type="button" disabled class="cursor-not-allowed rounded-lg border border-rose-100 py-2.5 text-stone-400" title="Coming soon">Google</button>
+        <button type="button" disabled class="cursor-not-allowed rounded-lg border border-rose-100 py-2.5 text-stone-400" title="Coming soon">Facebook</button></div>
+      <p class="mt-5 text-center text-xs text-stone-500">
+        <span x-show="tab==='login'">Don't have an account? <button type="button" class="font-semibold text-brand" @click="tab='signup'">Sign Up</button></span>
+        <span x-cloak x-show="tab==='signup'">Already registered? <button type="button" class="font-semibold text-brand" @click="tab='login'">Login</button></span></p>
+    </div>
+  </div>
+</div>
+{% endblock %}
