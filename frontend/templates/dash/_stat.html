@@ -1,0 +1,5 @@
+<div class="flex items-center gap-4 rounded-xl bg-white p-4 shadow-sm ring-1 ring-rose-100">
+  <div class="grid h-11 w-11 place-items-center rounded-full {{ tone|default:'bg-brand-blush/60' }} text-lg">{{ icon }}</div>
+  <div class="flex-1"><div class="text-xs text-stone-500">{{ label }}</div><div class="text-2xl font-bold">{{ value }}</div></div>
+  {% if change is not None and change != "" %}<span class="rounded-lg px-2.5 py-1 text-xs font-semibold {% if change >= 0 %}bg-emerald-50 text-emerald-700{% else %}bg-rose-50 text-brand{% endif %}">{% if change >= 0 %}↑{% else %}↓{% endif %} {{ change }}%</span>{% endif %}
+</div>

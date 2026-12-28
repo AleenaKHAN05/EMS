@@ -1,0 +1,21 @@
+{% load venue_extras %}
+<article class="group overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-rose-100 transition hover:shadow-md">
+  <div class="relative">
+    <a href="{{ venue.get_absolute_url }}{% if date %}?date={{ date }}{% endif %}">{% include "venues/_cover.html" with venue=venue cls="h-44" %}</a>
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'wishlist_toggle' venue.slug %}" class="absolute right-2 top-2">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="grid h-8 w-8 place-items-center rounded-full bg-white/90 text-brand shadow" aria-label="Wishlist">{% if venue.id in wishlist_ids %}♥{% else %}♡{% endif %}</button></form>
+    {% else %}
+    <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-brand shadow" aria-label="Log in to save">♡</a>
+    {% endif %}
+  </div>
+  <div class="p-3.5">
+    <h3 class="font-serif text-lg font-semibold leading-tight"><a href="{{ venue.get_absolute_url }}">{{ venue.name }}</a></h3>
+    <p class="text-xs text-stone-500">{{ venue.area }}, {{ venue.city }}</p>
+    <p class="mt-1 text-sm font-semibold text-brand">{{ venue.price_display }}</p>
+    <div class="mt-2 flex items-center justify-between text-xs text-stone-600">
+      <span>👥 {{ venue.min_capacity }}–{{ venue.max_capacity }}</span><span class="text-brand-gold">★ <span class="text-stone-700">{{ venue.rating }}</span></span>
+    </div>
+  </div>
+</article>

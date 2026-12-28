@@ -1,0 +1,13 @@
+{# Area/line chart. Needs `chart` = {"labels": [...], "values": [...]} in context. #}
+<div class="h-64"><canvas id="{{ cid|default:'chart' }}"></canvas></div>
+{{ chart|json_script:"chart-data" }}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const d = JSON.parse(document.getElementById('chart-data').textContent);
+  new Chart(document.getElementById('{{ cid|default:"chart" }}'), {
+    type: 'line',
+    data: { labels: d.labels, datasets: [{ data: d.values, borderColor: '#8A1C41', backgroundColor: 'rgba(226,106,134,.18)', fill: true, tension: .4, pointBackgroundColor: '#8A1C41', pointRadius: 4 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f5e1e6' } }, x: { grid: { display: false } } } }
+  });
+});
+</script>

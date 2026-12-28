@@ -1,0 +1,20 @@
+{% extends "dash/base.html" %}
+{% load venue_extras %}
+{% block title %}Owner Dashboard{% endblock %}
+{% block heading %}Welcome Back, {{ user.first_name|default:"there" }}!{% endblock %}
+{% block sub %}Here's what's happening with your venues today.{% endblock %}
+{% block body %}
+<div class="grid gap-4 md:grid-cols-3">
+  {% include "dash/_stat.html" with label="Total Venues" value=venue_count icon="🏛" tone="bg-emerald-50" %}
+  {% include "dash/_stat.html" with label="Total Bookings" value=booking_count icon="📅" %}
+  {% include "dash/_stat.html" with label="Total Earnings" value=earnings_total|inr icon="₹" tone="bg-blue-50" change=earn_change %}
+</div>
+{% if pending_count %}<a href="{% url 'owner_bookings' %}" class="block rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">You have <b>{{ pending_count }}</b> booking request{{ pending_count|pluralize }} waiting for your reply. Owners have 48 hours to respond.</a>{% endif %}
+<div class="grid gap-6 lg:grid-cols-[1fr_340px]">
+  <section class="rounded-xl bg-white p-5 ring-1 ring-rose-100"><h2 class="mb-3 font-semibold">Bookings Overview <span class="text-xs font-normal text-stone-500">· last 6 months</span></h2>{% include "dash/_chart.html" %}</section>
+  <section class="rounded-xl bg-white p-5 ring-1 ring-rose-100">
+    <div class="mb-3 flex items-center justify-between"><h2 class="font-semibold">Recent Bookings</h2><a class="text-sm font-medium text-brand" href="{% url 'owner_bookings' %}">View All</a></div>
+    <div class="space-y-4">{% for e in recent %}{% include "dash/_enq_row.html" %}{% empty %}<p class="text-sm text-stone-500">No bookings yet. Once customers send enquiries for your venues they appear here.</p>{% endfor %}</div>
+  </section>
+</div>
+{% endblock %}

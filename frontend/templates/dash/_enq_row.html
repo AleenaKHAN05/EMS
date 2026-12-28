@@ -1,0 +1,6 @@
+{% load venue_extras %}
+<div class="flex items-center gap-3">
+  <div class="w-14 shrink-0 overflow-hidden rounded-md">{% include "venues/_cover.html" with venue=e.venue cls="h-11 text-lg" %}</div>
+  <div class="min-w-0"><div class="truncate text-sm font-semibold">{{ e.event_type.name|default:"Event" }} · {{ e.venue.name }}</div>
+    <div class="text-xs text-stone-500">{{ e.event_date|date:"d M Y" }}</div></div>
+</div>

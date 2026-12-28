@@ -1,0 +1,51 @@
+{% extends "venues/base.html" %}
+{% load venue_extras %}
+{% block content %}
+<section class="relative overflow-hidden bg-gradient-to-br from-[#3d0a1e] via-brand to-[#5a1230] text-white">
+  <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand-rose/20 blur-3xl"></div>
+  <div class="relative mx-auto max-w-7xl px-4 py-20 md:py-28">
+    <h1 class="max-w-2xl font-serif text-4xl font-semibold leading-tight md:text-6xl">Find the Perfect Venue for Your <em class="text-brand-blush">Special Day</em></h1>
+    <p class="mt-4 max-w-lg text-sm text-rose-100 md:text-base">Discover and enquire about the best venues for weddings, parties and special events in Bhopal.</p>
+
+    <form action="{% url 'explore' %}" class="mt-10 grid max-w-5xl gap-3 rounded-2xl bg-white p-3 text-stone-800 shadow-xl md:grid-cols-[repeat(4,1fr)_auto] md:items-end">
+      <label class="block px-2 text-xs text-stone-500">Location
+        <select name="area" class="mt-1 w-full bg-transparent text-sm font-medium text-stone-800 outline-none"><option value="">All of Bhopal</option>{% for a in areas %}<option>{{ a }}</option>{% endfor %}</select></label>
+      <label class="block px-2 text-xs text-stone-500">Event Type
+        <select name="event_type" class="mt-1 w-full bg-transparent text-sm font-medium text-stone-800 outline-none"><option value="">Any type</option>{% for c in categories %}<option value="{{ c.slug }}">{{ c.name }}</option>{% endfor %}</select></label>
+      <label class="block px-2 text-xs text-stone-500">Event Date
+        <input type="date" name="date" class="mt-1 w-full bg-transparent text-sm font-medium text-stone-800 outline-none"></label>
+      <label class="block px-2 text-xs text-stone-500">Guests
+        <input type="number" min="1" name="guests" placeholder="e.g. 250" class="mt-1 w-full bg-transparent text-sm font-medium text-stone-800 outline-none"></label>
+      <button class="rounded-xl bg-brand px-8 py-3 text-sm font-semibold text-white hover:bg-brand-dark">🔍 Search</button>
+    </form>
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 pt-14">
+  <h2 class="text-center font-serif text-2xl font-semibold text-brand">Popular Categories</h2>
+  <div class="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+    {% for c in categories %}
+    <a href="{% url 'explore' %}?category={{ c.slug }}" class="relative overflow-hidden rounded-xl shadow-sm ring-1 ring-rose-100">
+      {% if c.image %}<img src="{{ c.image.url }}" alt="" class="h-28 w-full object-cover">{% else %}<div class="grid h-28 w-full place-items-center bg-gradient-to-br from-brand-rose to-brand text-4xl">{{ c.icon }}</div>{% endif %}
+      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2.5 text-sm font-medium text-white">{{ c.name }} <span class="text-xs opacity-80">({{ c.n }})</span></div>
+    </a>{% endfor %}
+  </div>
+</section>
+
+<section class="mx-auto max-w-7xl px-4 pt-14">
+  <div class="flex items-end justify-between"><h2 class="font-serif text-2xl font-semibold">Featured Venues</h2>
+    <a href="{% url 'explore' %}" class="text-sm font-medium text-brand hover:underline">View All</a></div>
+  <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {% for venue in featured %}{% include "venues/_card.html" %}{% empty %}
+    <p class="col-span-full rounded-xl bg-white p-8 text-center text-stone-500">No featured venues yet. Mark an approved venue as featured in the admin panel.</p>{% endfor %}
+  </div>
+</section>
+
+<section id="about" class="mx-auto mt-16 max-w-7xl scroll-mt-20 px-4">
+  <div class="grid gap-6 rounded-2xl bg-brand-cream p-8 md:grid-cols-3">
+    <div><div class="text-2xl">📍</div><h3 class="mt-2 font-serif text-lg font-semibold text-brand">Explore venues in Bhopal</h3><p class="mt-1 text-sm text-stone-600">Banquets, gardens, resorts and more, all in one place instead of scattered across pages.</p></div>
+    <div><div class="text-2xl">🛡️</div><h3 class="mt-2 font-serif text-lg font-semibold text-brand">Easy enquiry process</h3><p class="mt-1 text-sm text-stone-600">Pick a date, send one enquiry and track the owner's reply from your account.</p></div>
+    <div><div class="text-2xl">💖</div><h3 class="mt-2 font-serif text-lg font-semibold text-brand">Only approved venues</h3><p class="mt-1 text-sm text-stone-600">Every listing is reviewed by our team before it appears on VenueHub.</p></div>
+  </div>
+</section>
+{% endblock %}

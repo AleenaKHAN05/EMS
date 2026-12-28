@@ -1,0 +1,50 @@
+{% extends "venues/base.html" %}
+{% load venue_extras %}
+{% block title %}{{ venue.name }}, {{ venue.area }} – VenueHub{% endblock %}
+{% block meta %}{{ venue.name }} in {{ venue.area }}, Bhopal. {{ venue.min_capacity }}–{{ venue.max_capacity }} guests, from {{ venue.price_from|inr }}.{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-7xl px-4 py-8">
+  <nav class="mb-4 text-xs text-stone-500"><a href="{% url 'explore' %}" class="hover:text-brand">← All venues</a></nav>
+  <div class="grid gap-8 lg:grid-cols-[1fr_360px]">
+    <div>
+      <div class="grid gap-3 md:grid-cols-[1fr_90px]" x-data="{ main: '{% if venue.cover_image %}{{ venue.cover_image.url }}{% endif %}' }">
+        <div class="overflow-hidden rounded-2xl">
+          {% if venue.cover_image or images %}<img :src="main || '{{ images.0.image.url|default:'' }}'" alt="{{ venue.name }}" class="h-72 w-full object-cover md:h-[26rem]">
+          {% else %}{% include "venues/_cover.html" with venue=venue cls="h-72 md:h-[26rem]" %}{% endif %}
+        </div>
+        <div class="flex gap-2 md:flex-col">
+          {% for img in images %}<button type="button" @click="main='{{ img.image.url }}'" class="overflow-hidden rounded-lg ring-1 ring-rose-100"><img src="{{ img.image.url }}" alt="" class="h-16 w-full object-cover md:h-[4.6rem]"></button>{% endfor %}
+        </div>
+      </div>
+
+      <h2 class="mt-8 font-serif text-xl font-semibold">About This Venue</h2>
+      <p class="mt-2 max-w-2xl text-sm leading-relaxed text-stone-600">{{ venue.description|default:"Details coming soon." }}</p>
+
+      <h2 class="mt-8 font-serif text-xl font-semibold">Facilities</h2>
+      <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {% for f in venue.facilities.all %}<div class="rounded-xl bg-white p-4 text-center ring-1 ring-rose-100"><div class="text-2xl">{{ f.icon }}</div><div class="mt-1 text-xs font-medium text-brand">{{ f.name }}</div></div>
+        {% empty %}<p class="col-span-full text-sm text-stone-500">The owner hasn't listed facilities yet.</p>{% endfor %}
+      </div>
+    </div>
+
+    <aside class="space-y-5">
+      <div class="rounded-2xl bg-white p-6 ring-1 ring-rose-100">
+        <h1 class="font-serif text-2xl font-semibold">{{ venue.name }}</h1>
+        <p class="mt-1 text-sm text-stone-500">📍 {{ venue.area }}, {{ venue.city }}</p>
+        <p class="mt-1 text-xs text-brand-gold">★★★★★ <span class="text-stone-500">{{ venue.rating }} (demo)</span></p>
+        <p class="mt-4 font-serif text-2xl font-semibold">{{ venue.price_display }}</p>
+        <ul class="mt-4 space-y-1.5 text-sm text-stone-600"><li>👥 {{ venue.min_capacity }} – {{ venue.max_capacity }} Guests</li><li>🏷️ {{ venue.category.name }}</li></ul>
+        <a href="{% url 'enquiry_create' venue.slug %}{% if request.GET.date %}?date={{ request.GET.date }}{% endif %}" class="mt-5 block rounded-lg bg-brand py-3 text-center text-sm font-semibold text-white hover:bg-brand-dark">Send Enquiry</a>
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'wishlist_toggle' venue.slug %}" class="mt-2">{% csrf_token %}
+          <button class="w-full rounded-lg border border-rose-200 py-2.5 text-sm font-medium hover:bg-rose-50">{% if in_wishlist %}♥ Saved to wishlist{% else %}Add to Wishlist ♡{% endif %}</button></form>
+        {% else %}<a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="mt-2 block rounded-lg border border-rose-200 py-2.5 text-center text-sm font-medium hover:bg-rose-50">Add to Wishlist ♡</a>{% endif %}
+      </div>
+      <div class="rounded-2xl bg-brand-blush/40 p-6">
+        <h3 class="font-serif text-lg font-semibold text-brand">Why Choose Us?</h3>
+        <ul class="mt-3 space-y-2 text-sm text-stone-700"><li>✔ Prime location in Bhopal</li><li>✔ Reviewed and approved by VenueHub</li><li>✔ Professional support</li></ul>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

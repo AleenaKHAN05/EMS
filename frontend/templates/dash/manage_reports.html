@@ -1,0 +1,25 @@
+{% extends "dash/base.html" %}
+{% load venue_extras %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Reports{% endblock %}
+{% block sub %}How the marketplace is performing{% endblock %}
+{% block body %}
+<div class="grid gap-4 md:grid-cols-3">
+  {% include "dash/_stat.html" with label="Enquiry → confirmed rate" value=rate|stringformat:"d%%" icon="✔" tone="bg-emerald-50" %}
+</div>
+<div class="grid gap-6 lg:grid-cols-2">
+  <section class="rounded-xl bg-white p-5 ring-1 ring-rose-100"><h2 class="mb-3 font-semibold">Enquiries by month</h2>
+    {% for label, n in months %}<div class="flex items-center gap-3 py-1 text-sm"><span class="w-10 text-stone-500">{{ label }}</span><div class="h-3 flex-1 rounded bg-rose-50"><div class="h-3 rounded bg-brand" style="width:{% widthratio n max_n 100 %}%"></div></div><span class="w-8 text-right font-medium">{{ n }}</span></div>{% endfor %}
+  </section>
+  <section class="rounded-xl bg-white p-5 ring-1 ring-rose-100"><h2 class="mb-3 font-semibold">Enquiries by status</h2>
+    <ul class="space-y-2 text-sm">{% for label, n, s in by_status %}<li class="flex items-center justify-between"><span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ s|badge }}">{{ label }}</span><b>{{ n }}</b></li>{% endfor %}</ul>
+  </section>
+  <section class="rounded-xl bg-white p-5 ring-1 ring-rose-100"><h2 class="mb-3 font-semibold">Top venues by enquiries</h2>
+    <ol class="space-y-2 text-sm">{% for v in top %}<li class="flex justify-between"><span>{{ v.name }} <span class="text-xs text-stone-500">{{ v.area }}</span></span><b>{{ v.n }}</b></li>{% empty %}<li class="text-stone-500">No data yet.</li>{% endfor %}</ol>
+  </section>
+  <section class="rounded-xl bg-white p-5 ring-1 ring-rose-100"><h2 class="mb-3 font-semibold">By category</h2>
+    <table class="w-full text-left text-sm"><thead class="text-xs text-stone-500"><tr><th class="pb-2">Category</th><th>Venues</th><th>Enquiries</th></tr></thead>
+      <tbody>{% for c in by_cat %}<tr><td class="py-1">{{ c.name }}</td><td>{{ c.venues_n }}</td><td>{{ c.enq_n }}</td></tr>{% endfor %}</tbody></table>
+  </section>
+</div>
+{% endblock %}
